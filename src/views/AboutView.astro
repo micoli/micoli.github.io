@@ -1,0 +1,46 @@
+---
+/**
+ * The About page: what this site is and what the games have in common.
+ * Rendered by src/pages/about.astro.
+ */
+import LandingLayout from '@/layouts/LandingLayout.astro';
+import RocketHero from '@/components/site/RocketHero.astro';
+import ClosingCta from '@/components/fx/ClosingCta.astro';
+import Section from '@/components/site/Section.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import ProofTile from '@/components/site/ProofTile.astro';
+import siteConfig from '@/config/site.config';
+import { type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const principles = [
+  { icon: 'globe', title: 'In the browser', body: 'Nothing to install. Open the link and play, on desktop or on a phone.' },
+  { icon: 'network', title: 'No game server', body: 'Most multiplayer games connect players directly to each other over WebRTC, so a game needs only a code or a link.' },
+  { icon: 'code', title: 'Open source', body: 'Every game is a public repository on GitHub, built with TypeScript, React and Three.js for most of them.' },
+];
+---
+
+<LandingLayout title="About" description="What this site is and what the games have in common.">
+  <RocketHero
+    icon="user"
+    size="page"
+    id="ab-title"
+    badge="About"
+    lines={[`${siteConfig.name} —`, 'Browser games']}
+    lead="A home for the games I build and publish on GitHub Pages."
+  />
+
+  <Section tone="secondary" aria-labelledby="ab-how">
+    <SectionHead id="ab-how" icon="list-checks" badge="In common" title="What the games share" />
+    <div class="rk-glass-stage grid gap-6 sm:grid-cols-3">
+      {principles.map((p, i) => (
+        <ProofTile glass icon={p.icon} title={p.title} data-reveal data-reveal-delay={i || undefined}>{p.body}</ProofTile>
+      ))}
+    </div>
+  </Section>
+
+  <ClosingCta />
+</LandingLayout>

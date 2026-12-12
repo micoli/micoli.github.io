@@ -1,0 +1,54 @@
+---
+/**
+ * The homepage: the hero, then every game as a card, then the closing band.
+ * Rendered by src/pages/index.astro.
+ */
+import LandingLayout from '@/layouts/LandingLayout.astro';
+import Button from '@/components/ui/form/Button/Button.astro';
+import RocketHero from '@/components/site/RocketHero.astro';
+import ClosingCta from '@/components/fx/ClosingCta.astro';
+import Section from '@/components/site/Section.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import RocketProjectCard from '@/components/site/RocketProjectCard.astro';
+import siteConfig from '@/config/site.config';
+import { localizeRoute, useTranslations, type Locale } from '@/i18n';
+import { getProjects } from '@/lib/projects';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const games = await getProjects(locale);
+const github = siteConfig.socialLinks[0];
+---
+
+<LandingLayout title={t('meta.portfolio.title')} description={t('meta.portfolio.description')}>
+  <RocketHero
+    badge="Browser games"
+    pulse
+    lines={[`${siteConfig.name}`, 'Browser games']}
+    lead="Multiplayer 3D, puzzle and board games that run in the browser. Most connect players peer-to-peer, with no game server."
+  >
+    <div slot="actions" class="rk-hero-actions">
+      <Button size="lg" href={localizeRoute('projects', locale)} leadingIcon="gamepad-2" trailingIcon="arrow-right">
+        See the games
+      </Button>
+      <Button size="lg" class="rk-hero-secondary" variant="secondary" href={github} leadingIcon="github" trailingIcon="arrow-right">
+        GitHub
+      </Button>
+    </div>
+  </RocketHero>
+
+  <Section tone="secondary" id="games" aria-labelledby="rk-games">
+    <SectionHead id="rk-games" icon="gamepad-2" badge="Games" title="Play in your browser" />
+    <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
+      {games.map((game) => (
+        <li><RocketProjectCard project={game} /></li>
+      ))}
+    </ul>
+  </Section>
+
+  <ClosingCta />
+</LandingLayout>
