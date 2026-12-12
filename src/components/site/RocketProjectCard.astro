@@ -61,6 +61,14 @@ const Title = level === 2 ? 'h2' : 'h3';
     overflow: hidden;
     height: 190px;
   }
+  /* The cover is 190px high at any width, so its icon and word stop growing
+     with the width before they would be cut off. */
+  .rpc__cover :global(.fx-cover__icon) {
+    width: clamp(2.2rem, 13cqi, 3.25rem);
+  }
+  .rpc__cover :global(.fx-cover__label) {
+    font-size: clamp(1.4rem, 11cqi, 2.6rem);
+  }
   .rpc__cover :global(.fx-cover) {
     height: 100%;
     transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
