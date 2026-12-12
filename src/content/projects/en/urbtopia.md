@@ -1,6 +1,7 @@
 ---
 title: Urbtopia
 description: "Solo isometric city builder in the browser. Turn Materials into Goods, sell them for Urbs, and grow a city of up to 160-Citizen Homes. Saved on your device, no account."
+kind: game
 category: open-source
 year: 2026
 tone: violet

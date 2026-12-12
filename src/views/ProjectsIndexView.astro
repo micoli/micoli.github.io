@@ -17,8 +17,11 @@ import Section from '@/components/site/Section.astro';
 import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 import { localizeRoute, useTranslations, type Locale } from '@/i18n';
 import {
+  getKindCopy,
+  getKindRoute,
   getProjects,
   getProjectsPageUrl,
+  type ProjectKind,
   getProjectTags,
   getTagSlug,
   getTagUrl,
@@ -27,17 +30,18 @@ import {
 
 interface Props {
   locale: Locale;
+  kind?: ProjectKind;
   page?: number;
   totalPages?: number;
   /** On a tag's page: the tag. */
   tag?: { name: string; slug: string };
 }
 
-const { locale, page = 1, totalPages = 1, tag } = Astro.props;
+const { locale, kind = 'project', page = 1, totalPages = 1, tag } = Astro.props;
 const t = useTranslations(locale);
-const k = (key: string, vars?: Record<string, string | number>) => t(`projectsPage.${key}` as never, vars as never);
+const k = (key: string, vars?: Record<string, string | number>) => t(`${getKindCopy(kind)}.${key}` as never, vars as never);
 
-const all = await getProjects(locale);
+const all = await getProjects(locale, kind);
 const tags = getProjectTags(all);
 const shown = tag
   ? all.filter((p) => p.data.tags.some((name) => getTagSlug(name) === tag.slug))
@@ -57,18 +61,18 @@ const lead = tag
 ---
 
 <LandingLayout title={title} description={description}>
-  <RocketHero icon={tag ? 'tag' : 'layers'} size="page" id="pj-title" badge={badge} lines={[heading]} lead={lead}>
+  <RocketHero icon={tag ? 'tag' : kind === 'game' ? 'gamepad-2' : 'layers'} size="page" id="pj-title" badge={badge} lines={[heading]} lead={lead}>
     {
       tags.length > 0 && (
         <nav class="pj-tags" aria-label={k('tags')} data-no-reveal>
           {tag && (
-            <a href={localizeRoute('projects', locale)} class="pj-tag">
+            <a href={localizeRoute(getKindRoute(kind), locale)} class="pj-tag">
               <Icon name="arrow-left" size="sm" />
               {k('tagBackToAll')}
             </a>
           )}
           {tags.map((tg) => (
-            <a href={getTagUrl(tg.name, locale)} class="pj-tag" aria-current={tag?.slug === tg.slug ? 'page' : undefined}>
+            <a href={getTagUrl(tg.name, locale, kind)} class="pj-tag" aria-current={tag?.slug === tg.slug ? 'page' : undefined}>
               {tg.name}
               <span class="pj-tag__count">{tg.count}</span>
             </a>
@@ -97,7 +101,7 @@ const lead = tag
       !tag && totalPages > 1 && (
         <nav class="pj-pages" aria-label={k('pagination')}>
           {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-            <a href={getProjectsPageUrl(n, locale)} class="pj-page" aria-current={n === page ? 'page' : undefined}>
+            <a href={getProjectsPageUrl(n, locale, kind)} class="pj-page" aria-current={n === page ? 'page' : undefined}>
               {n}
             </a>
           ))}

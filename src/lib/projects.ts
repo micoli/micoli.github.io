@@ -20,16 +20,32 @@ export function getProjectSlug(entry: Project): string {
   return rest.length && (isValidLocale(first) || first === entry.data.locale) ? rest.join('/') : entry.id;
 }
 
+export type ProjectKind = Project['data']['kind'];
+
+/** The route a kind lives under: games at /games, projects at /projects. */
+export function getKindRoute(kind: ProjectKind): 'games' | 'projects' {
+  return kind === 'game' ? 'games' : 'projects';
+}
+
+/** The translation group holding a kind's copy. */
+export function getKindCopy(kind: ProjectKind): 'gamesPage' | 'projectsPage' {
+  return kind === 'game' ? 'gamesPage' : 'projectsPage';
+}
+
 export function getProjectUrl(entry: Project): string {
-  return `${localizeRoute('projects', getProjectLocale(entry))}/${getProjectSlug(entry)}`;
+  return `${localizeRoute(getKindRoute(entry.data.kind), getProjectLocale(entry))}/${getProjectSlug(entry)}`;
 }
 
 /** Projects on one page of the overview; more make pages 2, 3… */
 export const PROJECTS_PER_PAGE = 12;
 
 /** The overview's page `n`: /projects, then /projects/page/2… */
-export function getProjectsPageUrl(n: number, locale: Locale | string = defaultLocale): string {
-  const base = localizeRoute('projects', locale);
+export function getProjectsPageUrl(
+  n: number,
+  locale: Locale | string = defaultLocale,
+  kind: ProjectKind = 'project'
+): string {
+  const base = localizeRoute(getKindRoute(kind), locale);
   return n <= 1 ? base : `${base}/page/${n}`;
 }
 
@@ -41,8 +57,8 @@ export function getTagSlug(tag: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export function getTagUrl(tag: string, locale: Locale | string = defaultLocale): string {
-  return `${localizeRoute('projects', locale)}/tag/${getTagSlug(tag)}`;
+export function getTagUrl(tag: string, locale: Locale | string = defaultLocale, kind: ProjectKind = 'project'): string {
+  return `${localizeRoute(getKindRoute(kind), locale)}/tag/${getTagSlug(tag)}`;
 }
 
 /** The tags of these projects, most used first, each with its count. */
@@ -59,12 +75,15 @@ export function getProjectTags(projects: Project[]): { name: string; slug: strin
   return [...tags.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
-/** The projects in one language, featured first, then by `order`. Empty when projects are off. */
-export async function getProjects(locale: Locale | string = defaultLocale): Promise<Project[]> {
+/** The entries of one kind in one language, featured first, then by `order`. Empty when projects are off. */
+export async function getProjects(locale: Locale | string = defaultLocale, kind: ProjectKind = 'project'): Promise<Project[]> {
   if (!aurora.projects) return [];
   const entries = await getCollection(
     'projects',
-    (entry) => getProjectLocale(entry) === locale && (import.meta.env.PROD ? !entry.data.draft : true)
+    (entry) =>
+      getProjectLocale(entry) === locale &&
+      entry.data.kind === kind &&
+      (import.meta.env.PROD ? !entry.data.draft : true)
   );
   return entries.sort((a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.order - b.data.order);
 }
@@ -81,9 +100,10 @@ export type ProjectsRoute =
  * `slug` is the part after /projects/ (undefined for the overview itself).
  */
 export async function getProjectsPaths(
-  locale: Locale | string
+  locale: Locale | string,
+  kind: ProjectKind = 'project'
 ): Promise<{ slug: string | undefined; route: ProjectsRoute }[]> {
-  const projects = await getProjects(locale);
+  const projects = await getProjects(locale, kind);
   const totalPages = Math.max(1, Math.ceil(projects.length / PROJECTS_PER_PAGE));
   const paths: { slug: string | undefined; route: ProjectsRoute }[] = [];
   for (let page = 1; page <= totalPages; page++) {

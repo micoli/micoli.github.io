@@ -36,7 +36,12 @@ const linkGroups = [
   {
     title: t('footer.work'),
     links: [
-      ...(aurora.projects ? [{ label: t('nav.projects'), href: localizeRoute('projects', locale) }] : []),
+      ...(aurora.projects
+        ? [
+            { label: t('nav.games'), href: localizeRoute('games', locale) },
+            { label: t('nav.projects'), href: localizeRoute('projects', locale) },
+          ]
+        : []),
       { label: t('nav.about'), href: localizeRoute('about', locale) },
     ],
   },

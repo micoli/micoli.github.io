@@ -25,7 +25,7 @@ import ClosingCta from '@/components/fx/ClosingCta.astro';
 import Section from '@/components/site/Section.astro';
 import SectionHead from '@/components/site/SectionHead.astro';
 import Breadcrumbs from '@/components/seo/Breadcrumbs.astro';
-import { getProjectLocale, getProjects, projectIcon, type Project } from '@/lib/projects';
+import { getKindCopy, getKindRoute, getProjectLocale, getProjects, projectIcon, type Project } from '@/lib/projects';
 import { localizePath, localizeRoute, useTranslations, type Locale } from '@/i18n';
 
 interface Props {
@@ -36,13 +36,13 @@ const { project } = Astro.props;
 const { data } = project;
 const locale = getProjectLocale(project) as Locale;
 const t = useTranslations(locale);
-const k = (key: string) => t(`projectsPage.${key}` as never);
+const k = (key: string) => t(`${getKindCopy(project.data.kind)}.${key}` as never);
 const { Content, headings } = await render(project);
 
 // More projects: the three that follow this one in the list, from the start
 // again at the end. Three in a row; with fewer, the cards keep that size and
 // sit in the middle.
-const all = await getProjects(locale);
+const all = await getProjects(locale, project.data.kind);
 const at = all.findIndex((p) => p.id === project.id);
 const more = [1, 2, 3].map((n) => all[(at + n) % all.length]).filter((p, i, list) => p.id !== project.id && list.indexOf(p) === i);
 
@@ -64,7 +64,7 @@ const slides: GallerySlide[] =
   gallery.length > 0 ? gallery : picture ? [{ src: picture, alt: data.coverAlt ?? data.title }] : [];
 const firstPicture = slides.find((s) => 'src' in s) as { src: ImageMetadata } | undefined;
 
-const projectsHref = localizeRoute('projects', locale);
+const projectsHref = localizeRoute(getKindRoute(project.data.kind), locale);
 const breadcrumbs = [
   { label: t('nav.home'), href: localizePath('/', locale) },
   { label: k('title'), href: projectsHref },

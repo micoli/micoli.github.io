@@ -28,7 +28,7 @@ A lockfile prevents duplicate dev servers. Use `astro dev --ignore-lock` only if
 - `src/components/site/`: this site's `SiteHeader` and `SiteFooter`. Every layout renders them, so change the header or footer here, never in `src/layouts/` or `src/components/layout/`.
 - `src/styles/theme.css`: picks the active theme. Themes load last, so they can override any token. `--brand-hue` recolours the brand scale.
 - `src/views/`: page content. `src/pages/*.astro` are thin wrappers that render a view with a locale, and `src/pages/[lang]/` holds the localized wrappers. The 404 page's content is `src/views/NotFoundView.astro`, so customize it there, not in `src/pages/404.astro`.
-- `src/components/ui/`: design-system primitives, one folder per component with a `*.variants.ts` file using CVA. Read `.agents/components.md` before using or building a component: it lists every component Velocity ships with its purpose, props, variants, an example and what to use instead.
+- `src/components/ui/`: design-system primitives, one folder per component with a `*.variants.ts` file using CVA.
 - **Icons** are Lucide: `<Icon name="…" />` takes any name from https://lucide.dev/icons. Don't hand-draw SVGs, copy icon paths into a wrapper, or add another icon set. In a React island, import the icon from `lucide-react` by name.
 - `src/components/patterns/`: compositions of primitives, such as `SearchInput`.
 - `src/components/blocks/`: page sections (`PageHero`, `FeatureGrid`, `FeatureSplit`, `Pricing`, `StatsBand`, `LogoCloud`, `Team`, `Timeline`, `ContactSection`, `CtaBand`, `Faq`, `Steps`, `Testimonials`, `Hours`) and the `Band` they sit in. Compose pages from these before writing your own section markup; pass copy in as props and restyle with `tone` or a wrapper, not by editing them.
@@ -44,17 +44,11 @@ A lockfile prevents duplicate dev servers. Use `astro dev --ignore-lock` only if
 
 ## The site brief
 
-If `.agents/site.md` exists, read it before changing pages, copy or styles: it records what the site is, the look the user asked for, the facts the user gave, and what's still a placeholder. When you change the site, update its Sitemap, Placeholders and Decisions log. It's the project's file; upgrades never touch it. The `velocity-start-site` skill creates it.
-
 ## Velocity's files
 
 Astro Rocket is built on Velocity, through Astro Aurora, but isn't upgraded with `create-velocity-astro`, so nothing here is overwritten. These folders hold Velocity's code, which the theme uses as it is: `src/components/ui/`, `src/components/blocks/`, `src/components/layout/`, `src/layouts/`, `src/lib/`, `src/styles/tokens/`, `src/styles/themes/`, `src/styles/global.css`, `src/i18n/ui.ts`, `src/content.config.ts` and `integrations/`. Change them when you need to; `npm run check:agent` leaves hardcoded text in them to Velocity.
 
 The theme's own work is in `src/components/fx/` (the light effects), `src/views/`, `src/i18n/translations/` and `src/styles/theme.css`.
-
-## If this site uses Velocity CMS
-
-If `.agents/cms.md` exists or `package.json` lists `@velocity-astro/cms-astro`, the site's content, pages, menus and forms live in Velocity CMS. Read `.agents/cms.md` (if it is missing, `npx velocity-cms agents` writes it, or `npx velocity-cms init` on an older CMS) and use the `cms-*` skills for those, and follow them where they differ from this file: pages that read the CMS say `export const prerender = false`, and a page is sections of data drawn by one component per block. Everything else here still applies. A site without the CMS can ignore this section.
 
 ## Before you say you're done
 
@@ -62,7 +56,7 @@ If the site has a brief, every placeholder `check:agent` lists must be in its Pl
 
 ## Rules
 
-- **No hardcoded user-facing strings.** Use `const t = useTranslations(locale)` in views and `useTranslations(getLocale(Astro))` in components. Add new strings to `src/i18n/translations/<locale>.ts`, not `src/i18n/ui.ts`. Keys in translations override `ui.ts`, and missing keys fall back to English. `ui.ts` only translates en, es and fr, so for any other locale translate its keys into `translations/<locale>.ts` (see the `velocity-add-locale` skill). A key missing from English renders as the raw key; `npm run check:agent` reports it with the file and line.
+- **No hardcoded user-facing strings.** Use `const t = useTranslations(locale)` in views and `useTranslations(getLocale(Astro))` in components. Add new strings to `src/i18n/translations/<locale>.ts`, not `src/i18n/ui.ts`. Keys in translations override `ui.ts`, and missing keys fall back to English. `ui.ts` only translates en, es and fr, so for any other locale translate its keys into `translations/<locale>.ts`. A key missing from English renders as the raw key; `npm run check:agent` reports it with the file and line.
 - **Internal links** go through `localizeRoute` or `localizePath`.
 - **Placeholders:** never invent facts: prices, phone numbers, addresses, opening hours, testimonials, client logos, statistics, awards or team members. Where the user hasn't given one, write the marker `[[placeholder: what goes here]]` in the copy, and render images through `MediaSlot`, which shows a labelled placeholder until the photo exists. `check:agent` lists every remaining placeholder (`content/placeholder`) and any scaffold identity left in `site.config.ts` or an unset `SITE_URL` (`config/default-identity`). List them all in your handoff.
 - **Colors:** use semantic Tailwind classes (`bg-background`, `text-foreground-muted`, `bg-brand-600`), never raw colors.
@@ -80,5 +74,4 @@ If the site has a brief, every placeholder `check:agent` lists must be in its Pl
 - **Structured data:** blog posts, breadcrumbs and the `Faq` block add theirs already. Add the rest where it applies, with the helpers in `src/lib/schema.ts`, never a hand-written object. A business people visit or call gets `<JsonLd schema={createLocalBusinessSchema({ type: 'Restaurant', openingHours })} />` on the page that shows its address and hours (pick the schema.org type that fits; contact details come from `site.config.ts`). A page that sells one thing at a stated price gets `createProductSchema`. Keep opening hours in one config file and build both the visible hours and the schema from it. State only what the page shows: no ratings or reviews unless real ones are on the page, and leave business data out while the contact details are still placeholders.
 - **Fonts:** register families in `fonts` in `astro.config.mjs`. `BaseLayout` renders every registered family and preloads the first. Don't `@import` font CSS.
 - **Accessibility is tested.** Routes in `src/config/nav.config.ts` are picked up by `tests/e2e/site.ts` automatically, and each must pass axe WCAG 2 A/AA with no serious or critical violations. Axe runs on each route's default-locale URL, and every route must load in every enabled locale.
-- **Forms:** `ContactForm` and `NewsletterForm` submit to Actions in `src/actions/index.ts`. They forward to `CONTACT_FORM_ENDPOINT` / `NEWSLETTER_ENDPOINT` when set (see `src/lib/form-delivery.ts`); otherwise submissions are discarded and the server logs a warning. The discard path carries a `// @velocity-stub contact|newsletter` line, and `npm run check:agent` warns while it's there and the endpoint isn't set. To use a provider SDK instead, follow the `velocity-connect-forms` skill. Never report a form as working without a real send.
 - **Secrets** go through `astro:env` (`env.schema` in `astro.config.mjs`), never `import.meta.env` directly.

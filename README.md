@@ -1,15 +1,29 @@
 # micoli.github.io
 
-Home page of [micoli.github.io](https://micoli.github.io) only. This repository holds nothing but the static home site: the home page, an About page and a collection of browser games. Other projects live in their own repositories and are served under their own paths.
+Home page of [micoli.github.io](https://micoli.github.io) only. This repository holds nothing but the static home site: the home page, an About page, the browser games and a list of open-source projects. Each game and project lives in its own repository.
 
-The site is built with Astro and deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
+Built with Astro and deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 
-It is based on [Astro Rocket](https://github.com/hansmartensdev/Astro-Rocket) by [Hans Martens](https://hansmartens.dev). The rest of this file is that theme's documentation, kept as a reference for the theme's settings and structure.
+## Adding content
 
----
+Games and projects are Markdown files in `src/content/projects/en/`. The file name is the address, and `kind` says where it appears:
 
-## Credits and licence
+- `kind: game` goes under `/games/`.
+- `kind: project` (the default) goes under `/projects/`.
 
-Astro Rocket is made by [Hans Martens](https://hansmartens.dev), built with [Claude Code](https://www.anthropic.com/claude-code). It's built on [Velocity](https://github.com/southwellmedia/velocity) by [Southwell Media](https://southwellmedia.com), published under the MIT licence.
+The fields are described in `src/config/collections.ts`.
 
-MIT licence, see [LICENSE](LICENSE).
+## Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Dev server at http://localhost:4321 |
+| `pnpm build` | Production build |
+| `pnpm check` | Astro and TypeScript diagnostics |
+| `pnpm test` | Unit tests |
+
+If a page of games or projects comes out empty after a schema change, delete `.astro` and `node_modules/.astro` and restart.
+
+## Credits
+
+Based on the [Astro Rocket](https://github.com/hansmartensdev/Astro-Rocket) theme by [Hans Martens](https://hansmartens.dev), itself built on [Velocity](https://github.com/southwellmedia/velocity) by [Southwell Media](https://southwellmedia.com). MIT licence, see [LICENSE](LICENSE).

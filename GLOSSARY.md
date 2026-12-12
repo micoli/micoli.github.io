@@ -12,6 +12,10 @@ _Avoid_: Portfolio, homepage (ambiguous with the landing page)
 A playable browser project, built and deployed on its own GitHub Pages site from its own repository.
 _Avoid_: App, demo
 
+**Project**:
+An open-source repository listed on the Home that is not a Game: a tool, a library, a plugin or an experiment. Listed under `/projects/`, with a link to its repository.
+_Avoid_: Repo, app
+
 **Game entry**:
 The description of one Game on the Home (title, description, thumbnail, play URL, tags, date). It points to the Game; it does not contain it.
 _Avoid_: Game page, listing

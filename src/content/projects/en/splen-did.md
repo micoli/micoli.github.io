@@ -1,6 +1,7 @@
 ---
 title: Splen-did
 description: "A web version of the Splendor board game. Play solo against a local AI, pass-and-play on one screen, or head to head over peer-to-peer WebRTC."
+kind: game
 category: open-source
 year: 2026
 tone: violet

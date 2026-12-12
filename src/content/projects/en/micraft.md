@@ -1,6 +1,7 @@
 ---
 title: MiCraft
 description: "Multiplayer RPG voxel game in Kotlin Multiplatform, with an authoritative Ktor server and a browser client in Kotlin/Wasm and BabylonJS. This page is its documentation."
+kind: game
 category: open-source
 year: 2026
 tone: violet

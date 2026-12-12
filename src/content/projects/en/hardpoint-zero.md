@@ -1,6 +1,7 @@
 ---
 title: Hardpoint Zero
 description: "Tactical first-person shooter in the browser. Host-authoritative peer-to-peer multiplayer with bots and no game server. Three.js, React and TypeScript."
+kind: game
 category: open-source
 year: 2026
 tone: magenta

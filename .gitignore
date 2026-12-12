@@ -53,9 +53,8 @@ test-results/
 # Pagefind
 public/pagefind/
 
-# Claude Code (local state only; project skills are committed)
+# Claude Code (local state only; ignored)
 .claude/*
-!.claude/skills/
 
 
 # npm lockfile (pnpm only)

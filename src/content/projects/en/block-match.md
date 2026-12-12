@@ -1,6 +1,7 @@
 ---
 title: Block Match
 description: "A small collection of block puzzle games in the browser, including Antitris, Block Match and Gravity Hero. Installable and playable on mobile."
+kind: game
 category: open-source
 year: 2026
 tone: emerald

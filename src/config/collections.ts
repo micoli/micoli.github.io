@@ -18,6 +18,8 @@ const projects = defineCollection({
       title: z.string().max(100),
       /** One sentence for the card, the page and the meta description. */
       description: z.string().max(200),
+      /** Which section it belongs to: /games or /projects. */
+      kind: z.enum(['game', 'project']).default('project'),
       /** The filter it falls under on the overview. */
       category: z.enum(['website', 'product', 'open-source']),
       year: z.number().int(),
@@ -69,39 +71,4 @@ const projects = defineCollection({
     }),
 });
 
-/**
- * The theme's docs (aurora.config.mjs → docs): one file per page in
- * src/content/docs/, in English; the file name is the address under /docs/,
- * and `index` is /docs/ itself. The sidebar lists them by `group`, then
- * `order`.
- */
-const docs = defineCollection({
-  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/docs' }),
-  schema: z.object({
-    title: z.string().max(80),
-    /** One sentence under the title and for the meta description. */
-    description: z.string().max(200),
-    /** The sidebar group it sits in. */
-    group: z.enum(['Start', 'Make it yours', 'Content', 'The theme']),
-    /** Lower comes first within its group. */
-    order: z.number().default(0),
-  }),
-});
-
-export const siteCollections = { projects, docs };
-
-/**
- * Extra blog fields. `category` sets the filter a post falls under on the
- * blog and the colour of the cover the theme draws for it: product is in
- * the site's colour, engineering emerald, writing magenta. `cover` is the word on that
- * drawn cover; without it the category's name is used.
- */
-export const blogFields = () => ({
-  category: z.enum(['product', 'engineering', 'writing']).default('product'),
-  cover: z.string().max(30).optional(),
-  /** The icon above that word: a Lucide name (lucide.dev/icons) or a brand
-   *  mark such as brand-astro. Without it the category's icon is used. */
-  icon: z.string().optional(),
-  /** false hides the comments on this post (aurora.config.mjs → comments). */
-  comments: z.boolean().optional(),
-});
+export const siteCollections = { projects };

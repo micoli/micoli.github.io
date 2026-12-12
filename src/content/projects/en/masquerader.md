@@ -1,6 +1,7 @@
 ---
 title: Masquerader
 description: "Browser social-deduction game in a masked-ball manor. Isometric 3D with Three.js, React UI, and peer-to-peer play with no server."
+kind: game
 category: open-source
 year: 2026
 tone: magenta

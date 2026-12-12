@@ -35,8 +35,8 @@ const slugs = (bySlug: Record<string, string>) =>
 
 export const routes = {
   home: { path: '' },
-  // The portfolio, when aurora.config.mjs → projects is on.
-  ...(aurora.projects ? { projects: { path: 'projects' } } : {}),
+  // The games and the projects, when aurora.config.mjs → projects is on.
+  ...(aurora.projects ? { games: { path: 'games' }, projects: { path: 'projects' } } : {}),
   about: { path: 'about', slugs: slugs({ es: 'sobre-mi', fr: 'a-propos', nl: 'over-mij' }) },
 } satisfies Record<string, RouteDefinition>;
 
@@ -56,7 +56,12 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  ...(aurora.projects ? [{ label: 'nav.projects', route: 'projects' as const, order: 1.5, icon: 'layers' }] : []),
+  ...(aurora.projects
+    ? [
+        { label: 'nav.games', route: 'games' as const, order: 1.4, icon: 'gamepad-2' },
+        { label: 'nav.projects', route: 'projects' as const, order: 1.5, icon: 'layers' },
+      ]
+    : []),
   { label: 'nav.about', route: 'about', order: 3, icon: 'user' },
 ];
 
